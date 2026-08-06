@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asymmetric Encryption Math Visualizer</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 15px; }
+        .container { background-color: #1e293b; padding: 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); max-width: 900px; width: 100%; text-align: center; border: 1px solid #334155; }
+        h1 { color: #38bdf8; margin-bottom: 8px; font-size: clamp(20px, 4vw, 26px); }
+        p.subtitle { color: #94a3b8; font-size: clamp(12px, 2.5vw, 14px); margin-bottom: 20px; }
+        
+        .keys-panel { display: flex; justify-content: space-around; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .key-card { background: #0f172a; border-radius: 10px; padding: 12px 16px; flex: 1 1 200px; text-align: left; border: 1px solid #334155; }
+        .key-card.pub { border-left: 4px solid #10b981; }
+        .key-card.priv { border-left: 4px solid #f43f5e; }
+        .key-card h4 { font-size: 13px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
+        .key-card .val { font-size: 14px; font-weight: bold; }
+        .key-card.pub .val { color: #6ee7b7; }
+        .key-card.priv .val { color: #fde047; }
+
+        .inputs-section { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .input-group { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 160px; }
+        .input-group label { font-size: 11px; color: #94a3b8; margin-bottom: 5px; text-transform: uppercase; font-weight: bold; }
+        .input-group input { width: 100%; background-color: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 10px 12px; border-radius: 8px; font-size: 15px; outline: none; }
+
+        .stage-container { display: flex; justify-content: center; align-items: stretch; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .box { background-color: #0f172a; border: 2px solid #3b82f6; border-radius: 12px; padding: 12px; flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; }
+        .box h3 { font-size: 12px; color: #94a3b8; margin-bottom: 10px; text-transform: uppercase; }
+        .letters-display { display: flex; justify-content: center; gap: 5px; min-height: 42px; align-items: center; flex-wrap: wrap; }
+        .letter-card { width: clamp(28px, 6vw, 34px); height: clamp(34px, 7vw, 40px); background-color: #334155; color: #38bdf8; font-weight: bold; font-size: clamp(14px, 3.5vw, 17px); display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: all 0.3s ease; }
+        .letter-card.highlight { background-color: #f59e0b; color: #ffffff; transform: scale(1.1); box-shadow: 0 0 10px rgba(245, 158, 11, 0.7); }
+        .letter-card.encrypted { background-color: #10b981; color: #ffffff; }
+        .letter-card.decrypted { background-color: #8b5cf6; color: #ffffff; }
+
+        .math-box { background-color: #0f172a; border: 1px dashed #38bdf8; border-radius: 12px; padding: 15px; margin-bottom: 20px; min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .math-title { font-size: 11px; color: #94a3b8; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 1px; }
+        .math-steps { font-size: clamp(13px, 2.8vw, 15px); color: #f1f5f9; line-height: 1.6; }
+        .math-formula { color: #f59e0b; font-family: 'Courier New', Courier, monospace; font-weight: bold; }
+
+        .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        button { background-color: #2563eb; color: white; border: none; padding: 10px 16px; font-size: clamp(12px, 2.5vw, 14px); font-weight: bold; border-radius: 8px; cursor: pointer; flex: 1 1 auto; max-width: 220px; transition: background-color 0.2s ease; }
+        button:hover { background-color: #1d4ed8; }
+        button:disabled { background-color: #475569; cursor: not-allowed; }
+        button.decrypt-btn { background-color: #8b5cf6; }
+        button.decrypt-btn:hover { background-color: #7c3aed; }
+        button.reset-btn { background-color: #475569; }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px 10px; }
+            .stage-container { flex-direction: column; }
+            .box { width: 100%; }
+            .controls button { width: 100%; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Asymmetric Encryption (Mathematical Visualizer)</h1>
+        <p class="subtitle">Public Key se Encrypt aur Private Key se Decrypt hote hue Live Math dekhein</p>
+
+        <div class="keys-panel">
+            <div class="key-card pub">
+                <h4>🌐 Receiver's Public Key (+7)</h4>
+                <div class="val">Formula: (Position + 7) mod 26</div>
+            </div>
+            <div class="key-card priv">
+                <h4>🔐 Receiver's Private Key (+19)</h4>
+                <div class="val">Formula: (Position + 19) mod 26</div>
+            </div>
+        </div>
+
+        <div class="inputs-section">
+            <div class="input-group">
+                <label for="userText">Plaintext Message</label>
+                <input type="text" id="userText" value="CAT" maxlength="8" placeholder="Word enter karein">
+            </div>
+        </div>
+
+        <div class="stage-container">
+            <div class="box">
+                <h3>1. Plaintext</h3>
+                <div class="letters-display" id="plaintextBox"></div>
+            </div>
+
+            <div class="box" style="border-color: #10b981;">
+                <h3>2. Ciphertext</h3>
+                <div class="letters-display" id="ciphertextBox"></div>
+            </div>
+
+            <div class="box" style="border-color: #8b5cf6;">
+                <h3>3. Decrypted Text</h3>
+                <div class="letters-display" id="decryptedBox"></div>
+            </div>
+        </div>
+
+        <div class="math-box">
+            <div class="math-title">📌 Live Mathematical Steps</div>
+            <div class="math-steps" id="mathStatus">Animation start karne ke liye 'Start Public Key Encryption' par click karein.</div>
+        </div>
+
+        <div class="controls">
+            <button id="encryptBtn" onclick="startEncryption()">Start Public Key Encryption</button>
+            <button id="decryptBtn" class="decrypt-btn" onclick="startDecryption()" disabled>Start Private Key Decryption</button>
+            <button class="reset-btn" onclick="resetAnimation()">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let isEncrypted = false;
+        let currentText = "";
+        const pubKey = 7;
+        const privKey = 19;
+        let cipherResult = [];
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function init() {
+            if (isRunning) return;
+
+            currentText = document.getElementById('userText').value.toUpperCase().replace(/[^A-Z]/g, '');
+            if (!currentText) {
+                currentText = "CAT";
+                document.getElementById('userText').value = "CAT";
+            }
+
+            const plainBox = document.getElementById('plaintextBox');
+            const cipherBox = document.getElementById('ciphertextBox');
+            const decryptBox = document.getElementById('decryptedBox');
+
+            plainBox.innerHTML = '';
+            cipherBox.innerHTML = '';
+            decryptBox.innerHTML = '';
+
+            for (let i = 0; i < currentText.length; i++) {
+                const pCard = document.createElement('div');
+                pCard.className = 'letter-card';
+                pCard.innerText = currentText[i];
+                pCard.id = `p-${i}`;
+                plainBox.appendChild(pCard);
+
+                const cCard = document.createElement('div');
+                cCard.className = 'letter-card';
+                cCard.innerText = '?';
+                cCard.style.opacity = '0.3';
+                cCard.id = `c-${i}`;
+                cipherBox.appendChild(cCard);
+
+                const dCard = document.createElement('div');
+                dCard.className = 'letter-card';
+                dCard.innerText = '?';
+                dCard.style.opacity = '0.3';
+                dCard.id = `d-${i}`;
+                decryptBox.appendChild(dCard);
+            }
+
+            document.getElementById('mathStatus').innerText = "Animation start karne ke liye 'Start Public Key Encryption' par click karein.";
+            document.getElementById('encryptBtn').disabled = false;
+            document.getElementById('decryptBtn').disabled = true;
+            isEncrypted = false;
+        }
+
+        async function startEncryption() {
+            if (isRunning) return;
+            init();
+
+            isRunning = true;
+            document.getElementById('encryptBtn').disabled = true;
+            document.getElementById('userText').disabled = true;
+
+            cipherResult = [];
+
+            for (let i = 0; i < currentText.length; i++) {
+                const char = currentText[i];
+                const pos = char.charCodeAt(0) - 65;
+                const encPos = (pos + pubKey) % 26;
+                const encChar = String.fromCharCode(encPos + 65);
+                cipherResult.push(encChar);
+
+                const pCard = document.getElementById(`p-${i}`);
+                const cCard = document.getElementById(`c-${i}`);
+                const mathStatus = document.getElementById('mathStatus');
+
+                pCard.classList.add('highlight');
+                mathStatus.innerHTML = `Letter <b>'${char}'</b> selected. Position in Alphabet: <b>${pos}</b> (A=0, B=1...)`;
+                await delay(1200);
+
+                mathStatus.innerHTML = `<b>Public Key Math:</b> <span class="math-formula">(${pos} + ${pubKey}) mod 26 = ${encPos}</span> &rarr; Alphabet position <b>${encPos}</b> is <b>'${encChar}'</b>`;
+                await delay(1600);
+
+                cCard.innerText = encChar;
+                cCard.style.opacity = '1';
+                cCard.classList.add('encrypted');
+                pCard.classList.remove('highlight');
+                await delay(800);
+            }
+
+            document.getElementById('mathStatus').innerHTML = `✨ <b>Public Key Encryption Complete!</b> Ciphertext: <b style="color:#10b981;">'${cipherResult.join('')}'</b>. Ab Receiver apni Private Key se decrypt karega.`;
+            document.getElementById('decryptBtn').disabled = false;
+            isRunning = false;
+            isEncrypted = true;
+        }
+
+        async function startDecryption() {
+            if (isRunning || !isEncrypted) return;
+
+            isRunning = true;
+            document.getElementById('decryptBtn').disabled = true;
+
+            for (let i = 0; i < cipherResult.length; i++) {
+                const char = cipherResult[i];
+                const encPos = char.charCodeAt(0) - 65;
+                const decPos = (encPos + privKey) % 26;
+                const decChar = String.fromCharCode(decPos + 65);
+
+                const cCard = document.getElementById(`c-${i}`);
+                const dCard = document.getElementById(`d-${i}`);
+                const mathStatus = document.getElementById('mathStatus');
+
+                cCard.classList.add('highlight');
+                mathStatus.innerHTML = `Ciphertext Letter <b>'${char}'</b> selected. Position: <b>${encPos}</b>`;
+                await delay(1200);
+
+                mathStatus.innerHTML = `<b>Private Key Math:</b> <span class="math-formula">(${encPos} + ${privKey}) mod 26 = ${decPos}</span> &rarr; Alphabet position <b>${decPos}</b> is <b>'${decChar}'</b>`;
+                await delay(1600);
+
+                dCard.innerText = decChar;
+                dCard.style.opacity = '1';
+                dCard.classList.add('decrypted');
+                cCard.classList.remove('highlight');
+                await delay(800);
+            }
+
+            document.getElementById('mathStatus').innerHTML = `🎉 <b>Private Key Decryption Complete!</b> Original Text: <b style="color:#8b5cf6;">'${currentText}'</b> successfully recover ho gaya!`;
+            isRunning = false;
+        }
+
+        function resetAnimation() {
+            isRunning = false;
+            document.getElementById('userText').disabled = false;
+            init();
+        }
+
+        document.getElementById('userText').addEventListener('input', init);
+
+        init();
+    </script>
+</body>
+</html>
