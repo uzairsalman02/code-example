@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encryption & Decryption Visualizer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            background-color: #1e293b;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            max-width: 850px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        h1 {
+            color: #38bdf8;
+            margin-bottom: 8px;
+            font-size: clamp(20px, 4vw, 26px);
+        }
+
+        p.subtitle {
+            color: #94a3b8;
+            font-size: clamp(12px, 2.5vw, 14px);
+            margin-bottom: 20px;
+        }
+
+        .inputs-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .input-group label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            background-color: #0f172a;
+            border: 1px solid #475569;
+            color: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-group input:focus {
+            border-color: #38bdf8;
+        }
+
+        .stage-container {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .box {
+            background-color: #0f172a;
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 12px;
+            flex: 1 1 200px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .box h3 {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .letters-display {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            min-height: 42px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .letter-card {
+            width: clamp(28px, 6vw, 34px);
+            height: clamp(34px, 7vw, 40px);
+            background-color: #334155;
+            color: #38bdf8;
+            font-weight: bold;
+            font-size: clamp(15px, 3.5vw, 18px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .letter-card.highlight {
+            background-color: #f59e0b;
+            color: #ffffff;
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+        }
+
+        .letter-card.encrypted {
+            background-color: #10b981;
+            color: #ffffff;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        .letter-card.decrypted {
+            background-color: #8b5cf6;
+            color: #ffffff;
+            box-shadow: 0 0 8px rgba(139, 92, 246, 0.4);
+        }
+
+        .key-badge {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+            align-self: center;
+            white-space: nowrap;
+        }
+
+        .process-box {
+            background-color: #0f172a;
+            border: 1px dashed #475569;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 20px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .process-text {
+            font-size: clamp(13px, 2.8vw, 15px);
+            color: #cbd5e1;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-size: clamp(12px, 2.5vw, 14px);
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            flex: 1 1 auto;
+            max-width: 200px;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background-color: #475569;
+            cursor: not-allowed;
+        }
+
+        button.decrypt-btn {
+            background-color: #8b5cf6;
+        }
+
+        button.decrypt-btn:hover {
+            background-color: #7c3aed;
+        }
+
+        button.reset-btn {
+            background-color: #475569;
+        }
+
+        button.reset-btn:hover {
+            background-color: #334155;
+        }
+
+        /* Mobile Responsive Adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px 10px;
+            }
+
+            .stage-container {
+                flex-direction: column;
+            }
+
+            .box {
+                width: 100%;
+            }
+
+            .controls button {
+                width: 100%;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Encryption & Decryption Visualizer</h1>
+        <p class="subtitle">Text aur Key enter karein, phir Encryption aur Decryption visualize karein</p>
+
+        <div class="inputs-section">
+            <div class="input-group">
+                <label for="userText">Plaintext</label>
+                <input type="text" id="userText" value="HELLO" maxlength="12" placeholder="Text yahan likhein">
+            </div>
+            <div class="input-group">
+                <label for="userKey">Shift Key (1-25)</label>
+                <input type="number" id="userKey" value="3" min="1" max="25">
+            </div>
+        </div>
+
+        <div class="stage-container">
+            <div class="box">
+                <h3>1. Plaintext</h3>
+                <div class="letters-display" id="plaintextBox"></div>
+            </div>
+
+            <div class="key-badge" id="keyDisplay">
+                🔑 Key = +3
+            </div>
+
+            <div class="box" style="border-color: #10b981;">
+                <h3>2. Ciphertext</h3>
+                <div class="letters-display" id="ciphertextBox"></div>
+            </div>
+
+            <div class="box" style="border-color: #8b5cf6;">
+                <h3>3. Decrypted Text</h3>
+                <div class="letters-display" id="decryptedBox"></div>
+            </div>
+        </div>
+
+        <div class="process-box">
+            <div class="process-text" id="statusText">Animation start karne ke liye 'Start Encryption' button par click karein.</div>
+        </div>
+
+        <div class="controls">
+            <button id="encryptBtn" onclick="startEncryption()">Start Encryption</button>
+            <button id="decryptBtn" class="decrypt-btn" onclick="startDecryption()" disabled>Start Decryption</button>
+            <button class="reset-btn" onclick="resetAnimation()">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let isEncrypted = false;
+        let currentText = "";
+        let currentKey = 3;
+        let cipherResult = "";
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function init() {
+            if (isRunning) return;
+
+            currentText = document.getElementById('userText').value.toUpperCase().replace(/[^A-Z]/g, '');
+            if (!currentText) {
+                currentText = "HELLO";
+                document.getElementById('userText').value = "HELLO";
+            }
+
+            currentKey = parseInt(document.getElementById('userKey').value) || 3;
+            document.getElementById('keyDisplay').innerText = `🔑 Key = +${currentKey}`;
+
+            const plainBox = document.getElementById('plaintextBox');
+            const cipherBox = document.getElementById('ciphertextBox');
+            const decryptBox = document.getElementById('decryptedBox');
+
+            plainBox.innerHTML = '';
+            cipherBox.innerHTML = '';
+            decryptBox.innerHTML = '';
+
+            for (let i = 0; i < currentText.length; i++) {
+                const pCard = document.createElement('div');
+                pCard.className = 'letter-card';
+                pCard.innerText = currentText[i];
+                pCard.id = `p-${i}`;
+                plainBox.appendChild(pCard);
+
+                const cCard = document.createElement('div');
+                cCard.className = 'letter-card';
+                cCard.innerText = '?';
+                cCard.style.opacity = '0.3';
+                cCard.id = `c-${i}`;
+                cipherBox.appendChild(cCard);
+
+                const dCard = document.createElement('div');
+                dCard.className = 'letter-card';
+                dCard.innerText = '?';
+                dCard.style.opacity = '0.3';
+                dCard.id = `d-${i}`;
+                decryptBox.appendChild(dCard);
+            }
+
+            document.getElementById('statusText').innerText = "Animation start karne ke liye 'Start Encryption' button par click karein.";
+            document.getElementById('encryptBtn').disabled = false;
+            document.getElementById('decryptBtn').disabled = true;
+            isEncrypted = false;
+        }
+
+        async function startEncryption() {
+            if (isRunning) return;
+            init();
+
+            isRunning = true;
+            document.getElementById('encryptBtn').disabled = true;
+            document.getElementById('userText').disabled = true;
+            document.getElementById('userKey').disabled = true;
+
+            cipherResult = "";
+
+            for (let i = 0; i < currentText.length; i++) {
+                const char = currentText[i];
+                const charCode = char.charCodeAt(0) - 65;
+                const encryptedCode = (charCode + currentKey) % 26;
+                const encryptedChar = String.fromCharCode(encryptedCode + 65);
+                cipherResult += encryptedChar;
+
+                const pCard = document.getElementById(`p-${i}`);
+                const cCard = document.getElementById(`c-${i}`);
+                const statusText = document.getElementById('statusText');
+
+                pCard.classList.add('highlight');
+                statusText.innerHTML = `Encryption Step ${i + 1}: Character <b>'${char}'</b> select kiya gaya.`;
+                await delay(800);
+
+                statusText.innerHTML = `Encryption Step ${i + 1}: <b>'${char}'</b> mein +${currentKey} add kiya: <b>${char} &rarr; ${encryptedChar}</b>`;
+                await delay(1000);
+
+                cCard.innerText = encryptedChar;
+                cCard.style.opacity = '1';
+                cCard.classList.add('encrypted');
+                pCard.classList.remove('highlight');
+                await delay(600);
+            }
+
+            document.getElementById('statusText').innerHTML = `✨ <b>Encryption Complete!</b> Ciphertext: <i>'${cipherResult}'</i>. Ab Decryption start karein.`;
+            document.getElementById('decryptBtn').disabled = false;
+            isRunning = false;
+            isEncrypted = true;
+        }
+
+        async function startDecryption() {
+            if (isRunning || !isEncrypted) return;
+
+            isRunning = true;
+            document.getElementById('decryptBtn').disabled = true;
+
+            for (let i = 0; i < cipherResult.length; i++) {
+                const char = cipherResult[i];
+                const charCode = char.charCodeAt(0) - 65;
+                const decryptedCode = (charCode - currentKey + 26) % 26;
+                const decryptedChar = String.fromCharCode(decryptedCode + 65);
+
+                const cCard = document.getElementById(`c-${i}`);
+                const dCard = document.getElementById(`d-${i}`);
+                const statusText = document.getElementById('statusText');
+
+                cCard.classList.add('highlight');
+                statusText.innerHTML = `Decryption Step ${i + 1}: Ciphertext <b>'${char}'</b> select kiya gaya.`;
+                await delay(800);
+
+                statusText.innerHTML = `Decryption Step ${i + 1}: <b>'${char}'</b> se -${currentKey} subtract kiya: <b>${char} &rarr; ${decryptedChar}</b>`;
+                await delay(1000);
+
+                dCard.innerText = decryptedChar;
+                dCard.style.opacity = '1';
+                dCard.classList.add('decrypted');
+                cCard.classList.remove('highlight');
+                await delay(600);
+            }
+
+            document.getElementById('statusText').innerHTML = `🎉 <b>Decryption Complete!</b> Plaintext wapas recover ho gaya: <i>'${currentText}'</i>`;
+            isRunning = false;
+        }
+
+        function resetAnimation() {
+            isRunning = false;
+            document.getElementById('userText').disabled = false;
+            document.getElementById('userKey').disabled = false;
+            init();
+        }
+
+        document.getElementById('userText').addEventListener('input', init);
+        document.getElementById('userKey').addEventListener('input', init);
+
+        init();
+    </script>
+</body>
+</html>
